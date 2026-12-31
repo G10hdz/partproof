@@ -14,12 +14,22 @@ export default async function FleetPage() {
   const pending = low[0];
   const pct = ledger.monthly_budget > 0 ? Math.min(100, (ledger.monthly_total / ledger.monthly_budget) * 100) : 0;
   const row = (m: (typeof machines)[number]) => { const s = stock.filter((x) => x.machine_id === m.id); const bad = s.some((x) => x.qty < x.min_qty);
-    return <div className="row" key={m.id}><EquipmentVisual variant="compact" /><div className="grow"><strong><Link href={`/machines/${m.id}`}>{m.id} / {m.nameplate_model}</Link></strong><small>{m.hotend} · {m.hours_total} h · {sites.find((x) => x.id === m.site_id)?.name}</small></div>
-      <Tag tone={bad ? 'bad' : 'good'}>{s.map((x) => `${PART_LABELS[x.part_type]} ${x.qty} / ${x.min_qty}`).join(' · ') || 'Sin stock registrado'}</Tag><Link className="btn" href={`/machines/${m.id}`}>Ver ficha</Link>
-      {modes.demo && <AdvanceHours machineId={m.id} />}</div>; };
+    return <div className="row fleet-row" key={m.id}>
+      <EquipmentVisual variant="compact" />
+      <div className="grow">
+        <strong><Link href={`/machines/${m.id}`}>{m.id} / {m.nameplate_model}</Link></strong>
+        <small>{m.hotend} · {m.hours_total} h · {sites.find((x) => x.id === m.site_id)?.name}</small>
+        <Tag tone={bad ? 'bad' : 'good'}>{s.map((x) => `${PART_LABELS[x.part_type]} ${x.qty} / ${x.min_qty}`).join(' · ') || 'Sin stock registrado'}</Tag>
+      </div>
+      <div className="actions">
+        <Link className="btn" href={`/machines/${m.id}`}>Ver ficha</Link>
+        {modes.demo && <AdvanceHours machineId={m.id} />}
+      </div>
+    </div>;
+  };
   return <>
     <PageHeader title="Flota" eyebrow="Forja3D MX / 04 Equipos" description="Estado de cada impresora, su stock de refacciones y la vida útil restante." back={false} />
-    <div className="grid cols-2">
+    <div className="grid cols-2 fleet-grid">
       <div className="stack">
         {hero && <section className="panel dark"><h2>{hero.id} / {hero.nameplate_model}</h2><EquipmentVisual variant="hero" />
           <div className="actions"><Link className="btn" href={`/machines/${hero.id}`}>Ver ficha</Link>{heroProposal && <Link className="btn accent" href={`/proposals/${heroProposal.id}`}>Revisar solicitud</Link>}{modes.demo && <AdvanceHours machineId={hero.id} />}</div></section>}
